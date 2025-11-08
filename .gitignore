@@ -1,8 +1,36 @@
-cat > .gitignore << EOF
+# Virtual environments
 venv/
+env/
+.venv/
+
+# Python cache
 __pycache__/
 *.pyc
 *.pyo
+*.pyd
+.Python
+
+# Environment variables
+.env
+.env.local
+
+# Output directories
+adres_output/
+debug/
+logs/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
 .DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
 captcha_debug.png
-EOF
+captcha_temp.png

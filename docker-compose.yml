@@ -1,0 +1,77 @@
+version: '3.8'
+
+services:
+  scrapy-adres:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: scrapy-adres
+
+    # Variables de entorno
+    environment:
+      - ANTICAPTCHA_API_KEY=${ANTICAPTCHA_API_KEY:-}
+      - ADRES_URL=${ADRES_URL:-https://www.adres.gov.co/consulte-su-eps}
+      - DEFAULT_CEDULA=${DEFAULT_CEDULA:-}
+      - HEADLESS=${HEADLESS:-false}
+      - BROWSER_TIMEOUT=${BROWSER_TIMEOUT:-15}
+
+    # Archivo de variables de entorno
+    env_file:
+      - .env
+
+    # Volúmenes para persistir datos
+    volumes:
+      # Resultados
+      - ./adres_output:/app/adres_output
+      # Logs
+      - ./logs:/app/logs
+      # Debug
+      - ./debug:/app/debug
+      # Opcional: montar código para desarrollo
+      # - ./src:/app/src
+      # - ./app.py:/app/app.py
+
+    # Modo interactivo para input de usuario
+    stdin_open: true
+    tty: true
+
+    # Límites de recursos (opcional)
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+
+    # Red
+    networks:
+      - adres-network
+
+    # Reinicio automático en caso de fallo
+    restart: unless-stopped
+
+  # Servicio VNC opcional para debugging de GUI
+  vnc-server:
+    image: scrapy-adres:latest
+    container_name: scrapy-adres-vnc
+    profiles:
+      - debug
+
+    environment:
+      - DISPLAY=:99
+
+    ports:
+      - "5900:5900"
+
+    command: >
+      sh -c "Xvfb :99 -screen 0 1024x768x24 &
+             x11vnc -display :99 -forever -nopw -listen 0.0.0.0 -xkb"
+
+    networks:
+      - adres-network
+
+networks:
+  adres-network:
+    driver: bridge
